@@ -7,6 +7,11 @@ an entry here and a new Git tag.
 - **Minor** (0.1.0 to 0.2.0): something new that breaks nothing.
 - **Patch** (0.1.0 to 0.1.1): a fix.
 
+## Unreleased
+
+- 23 skills, replacing the three placeholder folders. They are written for any user, so
+  paths start from the home folder.
+
 ## 0.1.0 (2026-12-31)
 
 First version.

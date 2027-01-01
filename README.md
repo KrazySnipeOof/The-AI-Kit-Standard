@@ -53,10 +53,29 @@ The-AI-Kit-Strata-Standard/
 │   └── git.md        branches, commits, PRs
 │
 ├── skills/
-│   ├── prompt-optimizer/
+│   ├── app-network-map/
+│   ├── chess-review/
+│   ├── coding-drills/
+│   ├── concept-animator/
+│   ├── delegate/
+│   ├── fable-style/
+│   ├── graph-query/
+│   ├── graph-rag/
 │   ├── handoff/
+│   ├── loop-review/
+│   ├── methodsheet/
+│   ├── morning-brief/
+│   ├── prestudy/
+│   ├── prompt-optimizer/
+│   ├── roadmap/
+│   ├── run-logger/
+│   ├── skill-audit/
 │   ├── understand/
-│   └── ...           the rest
+│   ├── vault-handoff/
+│   ├── vault-health/
+│   ├── vault-librarian/
+│   ├── web-research/
+│   └── youtube-textbook/
 │
 ├── maps/
 │   ├── layers.md     layer diagram template
@@ -91,7 +110,14 @@ The-AI-Kit-Strata-Standard/
         └── deploy.yml    runs after merge
 ```
 
-The three skill folders are placeholders until each one gets a `SKILL.md`.
+Some skills expect a setup this repo doesn't include:
+
+- `delegate`, `graph-query`, `loop-review`, `morning-brief`, `run-logger`, `skill-audit`,
+  `vault-handoff`, `vault-health` and `vault-librarian` work inside an AgentOS vault, an
+  Obsidian folder at `~/AgentOS`.
+- `app-network-map` saves its pages and run notes to that vault too.
+- `web-research` needs the `pplx` command line tool and a Perplexity key.
+- `youtube-textbook` needs the youtube-to-textbook project at `~/youtube-to-textbook`.
 
 ## How strictly each harness is held to the rules
 

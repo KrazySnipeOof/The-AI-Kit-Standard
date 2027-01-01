@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>__TITLE__</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#16324c;color:#eaf2f8;font:16px/1.5 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:16px 16px 4px}
+h1{font-size:32px;line-height:1.05;margin:0;flex:1 1 300px}.sub{margin:0 16px 8px;color:#c9dae8;max-width:110ch}
+.bars{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.b span{font-size:13px;color:#a9bfd1;margin-right:4px}
+button{font:600 15px "Open Sans",sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #48647d;background:none;color:#eaf2f8;cursor:pointer;display:flex;align-items:center;gap:8px}
+button[aria-pressed=true]{background:#6fd3c3;color:#10283d}:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.b i{width:16px;height:16px;border-radius:4px;border:3px solid}.b u{width:16px;height:16px;border-radius:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;padding:0 16px 8px;font-size:14px;color:#c9dae8}
+.key i{display:inline-block;width:34px;border-top:3px solid;vertical-align:middle;margin-right:8px}
+.key s{display:inline-block;width:22px;height:13px;border-radius:3px;vertical-align:middle;margin-right:8px;text-decoration:none}
+.scroll{overflow-x:auto}svg{display:block;width:100%;height:auto}
+#info{margin:4px 16px 0;padding:12px 16px;background:#213e58;border:1px solid #3a566f;border-radius:8px;max-width:1240px;min-height:52px}
+#info b{color:#fff}#info a,.notes a{color:#6fd3c3}code{font:14px Consolas,monospace;color:#c9dae8}
+.notes{padding:16px;max-width:1240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 32px}h2{font-size:18px;margin:0}.notes p{margin:4px 0 12px;max-width:68ch}
+table{border-collapse:collapse;font-size:14px;margin:4px 0 12px}td,th{border-bottom:1px solid #3a566f;padding:4px 10px 4px 0;text-align:left;vertical-align:top}th{color:#a9bfd1;font-weight:600}
+.n{cursor:pointer}.n:focus{outline:none}.n:focus-visible rect{stroke:#ffd27a;stroke-width:3}
+.off{opacity:.13}
+</style></head><body>
+<header><h1 id="t"></h1><div class="bars"><div class="b" id="ba"><span>App layers</span></div><div class="b" id="bn"><span>Network layers</span></div></div></header>
+<p class="sub" id="st"></p>
+<div class="key"><span><i style="color:#3fc1ab"></i>Matches the code, or seen live</span><span><i style="color:#ff8fa3;border-top-style:dashed"></i>No such link in that direction in the code</span><span><i style="color:#a9bfd1;border-top-style:dotted"></i>Can't be checked</span><span><i style="color:#ff5a5a;border-top-style:dashed"></i>Problem: refused, broken or attack traffic</span><span><s style="background:#c05717"></s>Code, running</span><span><s style="border:2px dashed #a9bfd1"></s>Code that runs only when started, or is off</span><span><s style="background:#2a6ca3"></s>Machines, network, outside</span><span><s style="background:#a3364a"></s>Problem</span></div>
+<div class="scroll"><svg id="d" role="group"></svg></div>
+<p id="info" aria-live="polite">Select a layer to isolate it, or a box to trace its arrows and read what it does.</p>
+<section class="notes" id="notes"></section>
+<script id="spec" type="application/json">__SPEC__</script>
+<script>{
+const SP=JSON.parse(document.getElementById('spec').textContent);
+const AL=[['client','Client','#ffe066'],['presentation','Presentation','#cfa6ff'],['business','Business','#7fd6ff'],['integration','Integration','#ffb066'],['data','Data','#b9f06e'],['other','','']];
+const BN=[['app','7 Application','the code','#1f6feb'],['transport','4 Transport','ports','#7a6200'],['network','3 Network','addresses','#8a4300'],['link','1–2 Link','cards and cables','#6e3463'],['between','3 Network','between places','#8a4300']];
+const BNUM={app:0,transport:1,network:2,link:3,between:2};
+const C={g:'#3fc1ab',r:'#ff8fa3',u:'#a9bfd1',x:'#ff5a5a'},DA={g:'',r:'4 3',u:'1.5 2.5',x:'7 3'},FILL={running:'#c05717',infra:'#2a6ca3',problem:'#a3364a'};
+const F='font-family="Open Sans,system-ui,sans-serif"',esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const tw=s=>s.length*5.45+18, BH=30, RG=34, CG=30, GP=10, LEFT=120, TOP=78;
+const nodes=SP.nodes, byId={}; nodes.forEach(n=>{byId[n.id]=n;n.num=n.num??/^\d/.test(n.id);n.text=(n.num?n.id+'\u00a0 ':'')+n.label});
+const places=SP.places;
+// ---- widths
+places.forEach(p=>{const mine=nodes.filter(n=>n.place===p.id&&n.state!=='store');p.cols=p.cols||(mine.length>8?2:1);
+ const bw=Math.min(240,Math.max(120,...mine.filter(n=>n.band==='app').map(n=>tw(n.text))));p.bw=p.boxW||bw;
+ const rowW=Math.max(0,...['transport','network','link'].map(b=>{const r=mine.filter(n=>n.band===b);return r.reduce((a,n)=>a+tw(n.text)+12,0)}));
+ p.w=p.width||Math.max(p.cols*p.bw+(p.cols-1)*CG+2*(GP+8),rowW+2*(GP+8),150)});
+let x=LEFT;places.forEach(p=>{p.x=x;x+=p.w+22});const W=x+8;
+// ---- app band: groups stacked per place
+const G=[];let appH=0;
+places.forEach(p=>{let y=TOP+12;AL.forEach(([lk])=>{const mine=nodes.filter(n=>n.place===p.id&&n.band==='app'&&(n.layer||'other')===lk);if(!mine.length)return;
+ const store=lk==='data',cols=store?Math.max(1,Math.floor((p.w-2*GP-16)/86)):p.cols,cw=store?86:(p.w-2*(GP+8)-(cols-1)*CG)/cols,rh=store?70:BH+RG;
+ const gx=p.x+GP,gw=p.w-2*GP,gy=y;y+=lk==='other'?4:16;
+ mine.forEach((n,i)=>{const c=i%cols,r=Math.floor(i/cols);if(store){n.cx=gx+8+cw*c+cw/2;n.cy=y+r*rh+16;n.r={x:n.cx-30,y:n.cy-16,w:60,h:58}}
+  else{const bx=gx+8+c*(cw+CG);n.r={x:bx,y:y+r*rh,w:cw,h:BH}}});
+ const rows=Math.ceil(mine.length/cols);y+=rows*rh-(store?6:RG)+10;if(lk!=='other')G.push({p:p.id,l:lk,x:gx,y:gy,w:gw,h:y-gy});y+=26});
+ appH=Math.max(appH,y-TOP)});
+// ---- lower bands
+const BY={app:[TOP,TOP+appH]};let y=TOP+appH+10;
+['transport','network','link','between'].forEach(b=>{if(!nodes.some(n=>n.band===b))return;BY[b]=[y,y+60];
+ places.forEach(p=>{const row=nodes.filter(n=>n.place===p.id&&n.band===b);if(!row.length)return;const inner=p.w-2*(GP+8),ws=row.map(n=>tw(n.text)),tot=ws.reduce((a,v)=>a+v,0)+(row.length-1)*CG,k=Math.max(1,inner/tot);
+  let bx=p.x+GP+8;row.forEach((n,i)=>{const w=ws[i]*k;n.r={x:bx,y:y+15,w:w-(i<row.length-1?0:0),h:BH};bx+=w+CG*k})});
+ nodes.filter(n=>n.band===b&&Array.isArray(n.place)).forEach(n=>{const ps=n.place.map(i=>places.find(p=>p.id===i)),cx=ps.reduce((a,p)=>a+p.x+p.w/2,0)/ps.length,w=Math.max(tw(n.text),200);n.r={x:cx-w/2,y:y+15,w,h:BH}});
+ y+=66});
+const H=y+6;
+nodes.forEach(n=>{if(n.at){n.r={x:n.at[0],y:n.at[2]-BH/2,w:n.at[1]-n.at[0],h:BH};if(n.state==='store'){n.cx=n.at[0];n.cy=n.at[2];n.r={x:n.cx-30,y:n.cy-16,w:60,h:58}}}});
+// ---- endpoints: node id or group:<place>:<layer>
+const grp=s=>{const[,p,l]=s.split(':');return G.find(g=>g.p===p&&g.l===l)};
+const ids=v=>(Array.isArray(v)?v:[v]).flatMap(s=>s.startsWith('group:')?nodes.filter(n=>n.place===s.split(':')[1]&&(n.layer||'other')===s.split(':')[2]).map(n=>n.id):[s]);
+const rectOf=v=>{const s=Array.isArray(v)?v[0]:v;if(s.startsWith('group:')){const g=grp(s);return{x:g.x,y:g.y,w:g.w,h:g.h,grp:1}}return byId[s].r};
+// ---- router: A* on a grid, orthogonal, turn-penalised, avoids boxes
+const CS=6,GW=Math.ceil(W/CS),GH=Math.ceil(H/CS),blk=new Uint8Array(GW*GH),use=new Uint8Array(GW*GH);
+const mark=(r,v)=>{for(let i=Math.max(0,Math.floor((r.x-5)/CS));i<=Math.min(GW-1,Math.floor((r.x+r.w+5)/CS));i++)for(let j=Math.max(0,Math.floor((r.y-5)/CS));j<=Math.min(GH-1,Math.floor((r.y+r.h+5)/CS));j++)blk[j*GW+i]=v};
+nodes.forEach(n=>mark(n.r,1));
+const ports=r=>{const o=[],k=r.grp?[.5]:[.5,.3,.7];k.forEach(f=>{o.push([r.x+r.w*f,r.y-1,0,-1],[r.x+r.w*f,r.y+r.h+1,0,1])});[.5].forEach(f=>{o.push([r.x-1,r.y+r.h*f,-1,0],[r.x+r.w+1,r.y+r.h*f,1,0])});return o};
+function route(a,b,own){own.forEach(r=>mark(r,0));
+ const sp=ports(a),tp=ports(b),goal=new Map();tp.forEach(([px,py,dx,dy])=>{const i=Math.floor((px+dx*CS*1.6)/CS),j=Math.floor((py+dy*CS*1.6)/CS);goal.set(j*GW+i,[px,py])});
+ const N=GW*GH*4,g=new Float32Array(N).fill(1e9),prev=new Int32Array(N).fill(-1),heap=[];
+ const push=(f,s)=>{heap.push([f,s]);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+ const pop=()=>{const t=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let i=0;for(;;){let m=i,L=2*i+1,R=L+1;if(L<heap.length&&heap[L][0]<heap[m][0])m=L;if(R<heap.length&&heap[R][0]<heap[m][0])m=R;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return t};
+ const D=[[1,0],[-1,0],[0,1],[0,-1]],gc=[...goal.keys()].map(k=>[k%GW,Math.floor(k/GW)]),h=(i,j)=>Math.min(...gc.map(([a,c])=>Math.abs(a-i)+Math.abs(c-j)));
+ const st={};sp.forEach(([px,py,dx,dy])=>{const i=Math.floor((px+dx*CS*1.6)/CS),j=Math.floor((py+dy*CS*1.6)/CS);if(i<0||j<0||i>=GW||j>=GH)return;const d=D.findIndex(v=>v[0]===dx&&v[1]===dy),s=(j*GW+i)*4+d;g[s]=0;st[s]=[px,py];push(h(i,j),s)});
+ let end=-1,n=0;while(heap.length&&n++<400000){const[,s]=pop(),c=s>>2,d=s&3,i=c%GW,j=(c-i)/GW;if(goal.has(c)){end=s;break}
+  for(let e=0;e<4;e++){if((e^1)===d&&e>>1===d>>1)continue;const ni=i+D[e][0],nj=j+D[e][1];if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const nc=nj*GW+ni;if(blk[nc]&&!goal.has(nc))continue;
+   const ns=nc*4+e,cost=g[s]+1+(e!==d?6:0)+use[nc]*3;if(cost<g[ns]){g[ns]=cost;prev[ns]=s;push(cost+h(ni,nj),ns)}}}
+ own.forEach(r=>mark(r,1));if(end<0)return null;
+ const cells=[];for(let s=end;s>=0;s=prev[s]){cells.push(s>>2);if(st[s])break}cells.reverse();let s0=end;while(prev[s0]>=0)s0=prev[s0];
+ cells.forEach(c=>use[c]=Math.min(9,use[c]+1));
+ const pts=[st[s0],...cells.map(c=>[(c%GW)*CS+CS/2,Math.floor(c/GW)*CS+CS/2]),goal.get(end>>2)];
+ // snap the first and last legs straight onto the ports
+ if(pts.length>2){const[a0,a1]=pts;if(Math.abs(a1[0]-a0[0])<CS)a1[0]=a0[0];else a1[1]=a0[1];const z=pts.length-1,[b0,b1]=[pts[z],pts[z-1]];if(Math.abs(b1[0]-b0[0])<CS)b1[0]=b0[0];else b1[1]=b0[1]}
+ return simplify(pts)}
+function simplify(p){const o=[p[0]];for(let i=1;i<p.length-1;i++){const a=o[o.length-1],b=p[i],c=p[i+1];if((a[0]===b[0]&&b[0]===c[0])||(a[1]===b[1]&&b[1]===c[1]))continue;o.push(b)}o.push(p[p.length-1]);
+ for(let i=1;i<o.length;i++){const a=o[i-1],b=o[i];if(a[0]!==b[0]&&a[1]!==b[1]){if(i===o.length-1)o.splice(i,0,[a[0],b[1]]);else b[Math.abs(b[0]-a[0])<Math.abs(b[1]-a[1])?0:1]=a[Math.abs(b[0]-a[0])<Math.abs(b[1]-a[1])?0:1]}}return o}
+const E=SP.edges.map(e=>{const a=rectOf(e.from),b=rectOf(e.to);let pts=e.path?e.path.split(' ').map(s=>s.split(',').map(Number)):route(a,b,[a,b].filter(r=>!r.grp));
+ if(!pts)pts=[[a.x+a.w/2,a.y+a.h/2],[b.x+b.w/2,b.y+b.h/2]];return{...e,pts,F:ids(e.from),T:ids(e.to)}});
+// ---- labels: on the longest free segment, away from boxes and other labels
+const LB=[];const hits=(r)=>nodes.some(n=>r.x<n.r.x+n.r.w&&r.x+r.w>n.r.x&&r.y<n.r.y+n.r.h&&r.y+r.h>n.r.y)||LB.some(l=>r.x<l.x+l.w&&r.x+r.w>l.x&&r.y<l.y+l.h&&r.y+r.h>l.y);
+E.forEach(e=>{if(!e.label)return;const w=e.label.length*4.3+6;let best=null;
+ if(e.labelAt)best=e.labelAt;else{const segs=e.pts.slice(1).map((b,i)=>[e.pts[i],b]).sort((p,q)=>Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])-Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]));
+  for(const[a,b]of segs){for(const f of[.5,.3,.7,.15,.85]){const cx=a[0]+(b[0]-a[0])*f,cy=a[1]+(b[1]-a[1])*f,r={x:cx-w/2,y:cy-6,w,h:12};if(!hits(r)){best=[cx,cy];break}}if(best)break}
+  if(!best)for(const[a,b]of segs){const cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2,v=a[0]===b[0];for(const o of[10,-10,18,-18]){const q=v?[cx+o+Math.sign(o)*w/2,cy]:[cx,cy+o],r={x:q[0]-w/2,y:q[1]-6,w,h:12};if(!hits(r)){best=q;break}}if(best)break}
+  if(!best){const[a,b]=segs[0];best=[(a[0]+b[0])/2,(a[1]+b[1])/2]}}
+ e.lp=best;LB.push({x:best[0]-w/2,y:best[1]-6,w,h:12})});
+// ---- draw
+const s=document.getElementById('d');s.setAttribute('viewBox',`0 ${TOP-32} ${W} ${H-TOP+32}`);s.style.minWidth=Math.round(W*.8)+'px';s.setAttribute('aria-label',SP.title);
+let h='<defs>'+Object.keys(C).map(k=>`<marker id="m${k}" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="${C[k]}"/></marker>`).join('')+'</defs>';
+places.forEach((p,i)=>{h+=`<rect x="${p.x}" y="${TOP}" width="${p.w}" height="${H-TOP-4}" rx="6" fill="#213e58" stroke="#3a566f" stroke-width=".8"/><text x="${p.x+p.w/2}" y="${TOP-12}" ${F} text-anchor="middle" font-size="11.5" font-weight="600" fill="#eaf2f8" xml:space="preserve">${i+1}  ${esc(p.title)}</text>`});
+Object.entries(BY).forEach(([b,[y0,y1]],i)=>{const k=BN.findIndex(v=>v[0]===b);h+=`<g class="bd" data-b="${BNUM[b]}"><rect x="10" y="${y0}" width="100" height="${y1-y0}" rx="6" fill="${BN[k][3]}"/><text x="60" y="${(y0+y1)/2-1}" ${F} text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${BN[k][1]}</text><text x="60" y="${(y0+y1)/2+11}" ${F} text-anchor="middle" font-size="8.5" fill="#dbe7f1">${BN[k][2]}</text>${i?`<line x1="118" x2="${W-4}" y1="${y0-5}" y2="${y0-5}" stroke="#4d6a84" stroke-width=".8" stroke-dasharray="3 4"/>`:''}</g>`});
+G.forEach(g=>{const c=AL.find(a=>a[0]===g.l)[2];h+=`<rect class="z" data-l="${g.l}" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="3" fill="${c}" fill-opacity=".09" stroke="${c}" stroke-width="2.2"/>`});
+E.forEach((e,i)=>{h+=`<path class="e" data-i="${i}" d="M${e.pts.map(p=>p.join(',')).join('L')}" fill="none" stroke="${C[e.kind]}" stroke-width="1.2" stroke-dasharray="${DA[e.kind]}" stroke-linejoin="round" marker-end="url(#m${e.kind})"/>`});
+const icon=(n,m,y)=>n.icon==='browser'?`<rect x="${m-16}" y="${y-13}" width="32" height="28" rx="3"/><path d="M${m-16} ${y-6}h32" stroke="#213e58"/>`:n.icon==='folder'?`<path d="M${m-16} ${y-13}h11l4 4h17v24h-32z"/>`:`<path d="M${m-16} ${y-11}v22a16 5 0 0 0 32 0v-22z"/><ellipse cx="${m}" cy="${y-11}" rx="16" ry="5" fill="#63cdbd"/>`;
+const wrap=(t,n)=>{const w=t.split(' '),o=[''];w.forEach(x=>{if((o[o.length-1]+' '+x).trim().length>n&&o[o.length-1])o.push(x);else o[o.length-1]=(o[o.length-1]+' '+x).trim()});return o};
+nodes.forEach(n=>{const L=n.layer||'other',B=BNUM[n.band],al=`aria-label="${esc(n.text)}: trace arrows and details"`;
+ if(n.state==='store'){const ls=wrap(n.text,16);h+=`<g class="n" data-id="${esc(n.id)}" data-l="${L}" data-b="${B}" tabindex="0" role="button" ${al}><g fill="#218f82">${icon(n,n.cx,n.cy)}</g><text x="${n.cx}" y="${n.cy+28}" ${F} text-anchor="middle" font-size="9" font-weight="600" fill="#fff">${ls.map((l,i)=>`<tspan x="${n.cx}" dy="${i?10:0}">${esc(l)}</tspan>`).join('')}</text></g>`;return}
+ const dash=n.state==='ondemand'||n.state==='off',r=n.r;h+=`<g class="n" data-id="${esc(n.id)}" data-l="${L}" data-b="${B}" tabindex="0" role="button" ${al}><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4" fill="${dash?'#16324c':FILL[n.state]||FILL.infra}"${dash?' stroke="#a9bfd1" stroke-width="1.4" stroke-dasharray="5 3"':''}/><text x="${r.x+r.w/2}" y="${r.y+r.h/2+3.2}" ${F} text-anchor="middle" font-size="${Math.min(9,(r.w-8)/(n.text.length*.6)).toFixed(2)}" font-weight="700" fill="${dash?'#c9dae8':'#fff'}">${esc(n.text)}</text></g>`});
+E.forEach((e,i)=>{if(e.label)h+=`<text class="e" data-i="${i}" x="${e.lp[0]}" y="${e.lp[1]+2.5}" ${F} font-size="7.8" font-weight="600" fill="#fff" text-anchor="middle" stroke="#1b3650" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${esc(e.label)}</text>`});
+G.forEach(g=>{const[,n,c]=AL.find(a=>a[0]===g.l),w=n.length*5+9;h+=`<g class="z" data-l="${g.l}"><rect x="${g.x+6}" y="${g.y-6}" width="${w}" height="12" rx="3" fill="${c}"/><text x="${g.x+6+w/2}" y="${g.y+3}" ${F} text-anchor="middle" font-size="8.5" font-weight="700" fill="#10283d">${n}</text></g>`});
+s.innerHTML=h;
+// ---- page text, buttons, interaction
+document.getElementById('t').textContent=SP.title;document.getElementById('st').textContent=SP.subtitle||'';
+let notes=(SP.notes||[]).map(x=>`<div><h2>${esc(x.h)}</h2><p>${x.p}</p></div>`).join('');
+if(SP.questions)notes+=`<div style="grid-column:1/-1"><h2>Checklist</h2><table><tr><th>Question</th><th>Answer</th></tr>${Object.entries(SP.questions).map(([q,a])=>`<tr><td>${esc(q)}</td><td>${a}</td></tr>`).join('')}</table></div>`;
+if(SP.left_out&&SP.left_out.length)notes+=`<div style="grid-column:1/-1"><h2>Left out on purpose</h2><table><tr><th>What</th><th>Why</th></tr>${SP.left_out.map(l=>`<tr><td><code>${esc(l.match)}</code></td><td>${esc(l.why)}</td></tr>`).join('')}</table></div>`;
+document.getElementById('notes').innerHTML=notes;
+const usedL=AL.filter(a=>a[1]&&nodes.some(n=>n.layer===a[0])),usedB=[0,1,2,3].filter(b=>nodes.some(n=>BNUM[n.band]===b));
+const ba=document.getElementById('ba'),bn=document.getElementById('bn'),info=document.getElementById('info'),hint=info.innerHTML;
+ba.innerHTML+=usedL.map(([k,n,c])=>`<button data-k="l" data-v="${k}" aria-pressed="false"><i style="color:${c}"></i>${n}</button>`).join('');
+bn.innerHTML+=usedB.map(b=>`<button data-k="b" data-v="${b}" aria-pressed="false"><u style="background:${BN[b][3]}"></u>${BN[b][1]}${b===3?' & physical':''}</button>`).join('');
+const q=c=>s.querySelectorAll(c);let sel=null;
+const all=()=>{sel=null;info.innerHTML=hint;q('.off').forEach(x=>x.classList.remove('off'));document.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',false))};
+const pick=g=>{const id=g.dataset.id;if(sel===id)return all();all();sel=id;const on=new Set([id]),hit=e=>e.F.includes(id)||e.T.includes(id);
+ E.forEach(e=>{if(hit(e))[...e.F,...e.T].forEach(x=>on.add(x))});q('.e').forEach(x=>x.classList.toggle('off',!hit(E[x.dataset.i])));q('.n').forEach(x=>x.classList.toggle('off',!on.has(x.dataset.id)));
+ const n=byId[id],L=AL.find(a=>a[0]===n.layer);info.innerHTML=`<b>${esc(n.text)}</b> · ${L&&L[1]?L[1]+' · ':''}${BN[BNUM[n.band]][1]}<br>${n.details||''}`};
+const bar=v=>{const b=v.target.closest('button');if(!b)return;const was=b.getAttribute('aria-pressed')=='true',k=b.dataset.k,val=b.dataset.v;all();if(was)return;b.setAttribute('aria-pressed',true);
+ const ok=id=>{const n=byId[id];return k=='l'?(n.layer||'other')===val:String(BNUM[n.band])===val};
+ q('.n').forEach(x=>x.classList.toggle('off',!ok(x.dataset.id)));q(k=='l'?'.z':'.bd').forEach(x=>x.classList.toggle('off',x.dataset[k]!=val));q('.e').forEach(x=>{const e=E[x.dataset.i];x.classList.toggle('off',!e.F.some(ok)||!e.T.some(ok))})};
+ba.addEventListener('click',bar);bn.addEventListener('click',bar);
+s.addEventListener('click',v=>{const g=v.target.closest('.n');g?pick(g):all()});
+s.addEventListener('keydown',v=>{const g=v.target.closest('.n');if(g&&(v.key=='Enter'||v.key==' ')){v.preventDefault();pick(g)}});
+}</script></body></html>

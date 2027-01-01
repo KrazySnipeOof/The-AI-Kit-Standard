@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- REQUIRED: pins light rendering. Mobile dark-mode auto-darkening repaints
+     CSS backgrounds but not SVG fills; removing this makes figures invisible. -->
+<meta name="color-scheme" content="only light">
+<title>PROJECT — Understanding Map</title>
+<style>
+  :root{
+    color-scheme: only light;            /* keep — see note above */
+    --paper:#FBF8F1;   /* notebook paper */
+    --grid:#E3EAF2;    /* faint graph grid */
+    --ink:#2B3A55;     /* ballpoint ink — primary text & strokes */
+    --pencil:#454E5C;  /* secondary annotations (kept dark for contrast) */
+    --redpen:#B3402F;  /* risk / fault paths ONLY */
+    --wash:#EAF1F8;    /* light blue marker wash for box fills */
+    --hi:#FFE8A3;      /* highlighter — facts / locked decisions ONLY */
+    --tape:rgba(222,213,178,.62);
+    --hand:'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive;
+    --body:Georgia,'Iowan Old Style','Times New Roman',serif;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--paper)}
+  body{
+    margin:0;color:var(--ink);font-family:var(--body);
+    font-size:16.5px;line-height:1.62;
+    background:
+      repeating-linear-gradient(0deg,transparent,transparent 23px,var(--grid) 23px,var(--grid) 24px),
+      repeating-linear-gradient(90deg,transparent,transparent 23px,var(--grid) 23px,var(--grid) 24px),
+      var(--paper);
+  }
+  .page{max-width:780px;margin:0 auto;padding:28px 20px 80px}
+  h1,h2,h3{font-family:var(--hand);font-weight:400;line-height:1.25;margin:1.6em 0 .5em}
+  h1{font-size:1.9rem;margin-top:.4em}
+  h2{font-size:1.35rem;padding-bottom:10px;
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='112' height='8'><path d='M2 5 Q 12 1 24 5 T 46 5 T 68 5 T 90 5 T 110 5' fill='none' stroke='%232B3A55' stroke-width='2' stroke-linecap='round' opacity='0.75'/></svg>") repeat-x left bottom}
+  h3{font-size:1.1rem;color:var(--pencil)}
+  .sub{color:var(--pencil);font-family:var(--hand);font-size:.95rem;margin-top:-4px}
+  mark.fact{  /* provenance: grounded in project materials / locked decisions */
+    background:linear-gradient(100deg,transparent 2%,var(--hi) 6%,var(--hi) 94%,transparent 98%);
+    color:inherit;font-family:var(--hand);font-size:.85em;
+    padding:1px 6px;border-radius:2px;white-space:nowrap}
+  .rednote{color:var(--redpen);font-family:var(--hand)}
+  .figure{position:relative;background:#fff;border:1.5px solid #cfd6df;border-radius:3px;
+    box-shadow:2px 3px 8px rgba(43,58,85,.10);padding:22px 12px 8px;
+    margin:26px 2px 30px;transform:rotate(-.4deg)}
+  .figure:nth-of-type(even){transform:rotate(.35deg)}
+  .figure::before,.figure::after{content:"";position:absolute;top:-11px;width:86px;height:26px;
+    background:var(--tape);box-shadow:0 1px 2px rgba(43,58,85,.12)}
+  .figure::before{left:22px;transform:rotate(-4deg)}
+  .figure::after{right:22px;transform:rotate(3.5deg)}
+  .figure svg{display:block;width:100%;height:auto}
+  .figcap{font-family:var(--hand);color:var(--pencil);font-size:.92rem;text-align:center;padding:8px 8px 10px}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.93rem;background:rgba(255,255,255,.65)}
+  th,td{border:1.6px solid var(--ink);padding:8px 10px;text-align:left;vertical-align:top}
+  th{font-family:var(--hand);font-weight:400;background:var(--wash)}
+  pre{background:#fff;border:1.5px solid #cfd6df;border-radius:3px;
+    box-shadow:2px 3px 8px rgba(43,58,85,.08);padding:16px 14px;overflow-x:auto;
+    font-family:var(--mono);font-size:.8rem;line-height:1.5;color:#333f52}
+  ul{padding-left:1.2em} li{margin:.45em 0}
+  .honesty{border:1.8px dashed var(--pencil);border-radius:6px;padding:10px 14px;
+    margin:18px 0;background:rgba(255,255,255,.5);font-size:.95rem}
+  code{font-family:var(--mono);font-size:.85em;background:rgba(43,58,85,.07);padding:1px 5px;border-radius:3px}
+  hr{border:none;border-top:2px solid var(--ink);opacity:.25;margin:2.4em 0}
+  @media (max-width:480px){body{font-size:15.5px}.figure{padding:20px 6px 6px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>PROJECT — Understanding Map</h1>
+<p class="sub">hand-drawn edition</p>
+
+<div class="honesty">
+<b>Honesty key:</b> anything marked <mark class="fact">fact</mark> comes from
+the project's own materials or recorded decisions. Unmarked ink is
+illustrative fill. In the sketches, <span class="rednote">red pen = risk or
+fault path</span>, highlighter = confirmed fact.
+</div>
+
+<!-- ============ FIGURE PATTERN — copy per diagram ============
+     Rules (all load-bearing):
+     * viewBox width <= 480, portrait composition (phone legibility)
+     * unique filter id per SVG (sk1, sk2, ...)
+     * shapes in the FILTERED group; text in a separate UNFILTERED group
+     * labels >= 12.5px in viewBox units
+     * fills: --wash for neutral boxes, --hi for facts; --redpen strokes
+       (often dasharray) for risk/fault paths only
+     * give every rect its own tiny rotate() for the sketched feel      -->
+<div class="figure">
+<svg viewBox="0 0 460 240" role="img" aria-label="Example figure">
+  <defs>
+    <filter id="sk1" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/>
+    </filter>
+  </defs>
+  <g filter="url(#sk1)" fill="none" stroke="#2B3A55" stroke-width="2.2"
+     stroke-linecap="round" stroke-linejoin="round">
+    <rect x="34" y="20" width="392" height="70" rx="10" fill="#EAF1F8"
+          fill-opacity=".55" transform="rotate(-.5 230 55)"/>
+    <path d="M230 94 L230 130"/><path d="M221 120 L230 132 L239 120"/>
+    <rect x="34" y="136" width="392" height="70" rx="10" fill="#EAF1F8"
+          fill-opacity=".55" transform="rotate(.4 230 171)"/>
+  </g>
+  <g font-family="'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive"
+     fill="#2B3A55" text-anchor="middle">
+    <text x="230" y="60" font-size="17">first thing</text>
+    <text x="230" y="176" font-size="17">second thing</text>
+  </g>
+</svg>
+<div class="figcap">fig. N — caption in one line</div>
+</div>
+<!-- ============ END FIGURE PATTERN ============ -->
+
+<!-- Sections 1–12 per references/sections.md, then Mental Model Summary,
+     then Template findings. -->
+
+</div>
+</body>
+</html>

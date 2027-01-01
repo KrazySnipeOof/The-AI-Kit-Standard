@@ -21,7 +21,7 @@ POINTER = "~/.ai-kit-strata/instructions/AGENTS.md"
 def setup(tmp_path):
     """A copy of the repo with one real skill, and a home with no harnesses."""
     repo = tmp_path / "my repo"  # the space is on purpose
-    shutil.copytree(REPO, repo, ignore=shutil.ignore_patterns(".git", "*cache*"))
+    shutil.copytree(REPO, repo, ignore=shutil.ignore_patterns(".git", "*cache*", "skills"))
     add_skill(repo, "demo")
     home = tmp_path / "home"
     home.mkdir()
@@ -30,7 +30,7 @@ def setup(tmp_path):
 
 def add_skill(repo, name):
     folder = repo / "skills" / name
-    folder.mkdir()
+    folder.mkdir(parents=True)
     (folder / "SKILL.md").write_text(f"---\nname: {name}\ndescription: Test.\n---\n")
 
 
