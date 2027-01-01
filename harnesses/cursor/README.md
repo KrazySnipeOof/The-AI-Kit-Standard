@@ -12,7 +12,7 @@
 2. Open the rules section of Cursor's settings and add this as a User Rule:
 
    ```
-   Before you run any command, read ~/.ai-kit-strata/instructions/AGENTS.md and follow it.
+   Before you run any command, read ~/.ai-kit/instructions/AGENTS.md and follow it.
    ```
 
 Cursor stores User Rules in its settings instead of a file, so `install.sh --check` can't

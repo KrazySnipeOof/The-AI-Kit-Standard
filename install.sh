@@ -16,7 +16,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 
 # Every harness points at this one fixed path. If you move the repo, only this
 # link has to change.
-HOME_LINK="$HOME/.ai-kit-strata"
+HOME_LINK="$HOME/.ai-kit"
 
 CHECK=false
 case "${1:-}" in
@@ -51,9 +51,9 @@ make_link() { # make_link TARGET LINK
       # A junction is a folder link that needs no admin rights on Windows.
       # $env: is PowerShell syntax, so the single quotes are deliberate.
       # shellcheck disable=SC2016
-      STRATA_TARGET="$(cygpath -w "$1")" STRATA_LINK="$(cygpath -w "$2")" \
+      KIT_TARGET="$(cygpath -w "$1")" KIT_LINK="$(cygpath -w "$2")" \
         powershell.exe -NoProfile -Command \
-        'New-Item -ItemType Junction -Path $env:STRATA_LINK -Target $env:STRATA_TARGET -ErrorAction Stop | Out-Null'
+        'New-Item -ItemType Junction -Path $env:KIT_LINK -Target $env:KIT_TARGET -ErrorAction Stop | Out-Null'
       ;;
     *) ln -s "$1" "$2" ;;
   esac

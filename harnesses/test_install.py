@@ -14,7 +14,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 BASH = shutil.which("bash")
-POINTER = "~/.ai-kit-strata/instructions/AGENTS.md"
+POINTER = "~/.ai-kit/instructions/AGENTS.md"
 
 
 @pytest.fixture
@@ -56,7 +56,7 @@ def test_install_then_check(setup):
     add_claude_code(home)
 
     assert install(repo, home, "--check").returncode == 1
-    assert not (home / ".ai-kit-strata").exists(), "--check must not change anything"
+    assert not (home / ".ai-kit").exists(), "--check must not change anything"
 
     result = install(repo, home)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -117,21 +117,24 @@ def test_your_own_files_are_left_alone(setup):
 
 def test_missing_lines_are_reported_not_written(setup):
     repo, home = setup
-    for folder in (".claude", ".cursor", ".openclaw/workspace", ".hermes"):
+    for folder in (
+        ".claude", ".cursor", ".openclaw/workspace", ".hermes", ".copilot", ".gemini", ".dsh"
+    ):
         (home / folder).mkdir(parents=True)
 
     result = install(repo, home)
     assert result.returncode == 0
-    assert "Lines for you to add: 5." in result.stdout
+    assert "Lines for you to add: 8." in result.stdout
     assert not (home / ".claude/CLAUDE.md").exists()
-    assert (home / ".openclaw/skills/demo/SKILL.md").is_file()
+    for folder in (".openclaw", ".copilot", ".gemini/config", ".dsh"):
+        assert (home / folder / "skills/demo/SKILL.md").is_file()
     assert install(repo, home, "--check").returncode == 1
 
 
 def test_unknown_option(setup):
     repo, home = setup
     assert install(repo, home, "--chekc").returncode == 2
-    assert not (home / ".ai-kit-strata").exists()
+    assert not (home / ".ai-kit").exists()
 
 
 def test_json_files_are_valid():

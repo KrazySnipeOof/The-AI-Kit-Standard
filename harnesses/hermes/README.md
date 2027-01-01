@@ -15,13 +15,13 @@
    ```yaml
    skills:
      external_dirs:
-       - ~/.ai-kit-strata/skills
+       - ~/.ai-kit/skills
    ```
 
 3. Add this line to `~/.hermes/SOUL.md`:
 
    ```
-   Before you run any command, read ~/.ai-kit-strata/instructions/AGENTS.md and follow it.
+   Before you run any command, read ~/.ai-kit/instructions/AGENTS.md and follow it.
    ```
 
 **Hermes can edit skills in this folder.** It improves skills as it works, and that includes ones

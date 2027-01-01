@@ -31,7 +31,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.ai-kit-strata/permissions/hooks/guard.py"
+            "command": "python3 ~/.ai-kit/permissions/hooks/guard.py"
           }
         ]
       }

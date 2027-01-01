@@ -1,4 +1,4 @@
-# The AI Kit Strata Standard
+# The AI Kit Standard
 
 A finished map, using this repo as the app. It gives every agent the same
 instructions, skills and limits, whichever harness it runs in.

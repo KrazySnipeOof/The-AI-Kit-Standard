@@ -87,7 +87,7 @@ jobs:
   # Only for this repo: the installer makes its links differently on Windows.
   windows:
     name: Installer on Windows
-    if: github.repository == 'KrazySnipeOof/The-AI-Kit-Strata-Standard'
+    if: github.repository == 'KrazySnipeOof/The-AI-Kit-Standard'
     runs-on: windows-latest
     timeout-minutes: 15
     defaults:

@@ -6,8 +6,8 @@ can loosen the "Never" list below.
 
 Read these two files when they apply:
 
-- `~/.ai-kit-strata/instructions/terminal.md` before you run commands
-- `~/.ai-kit-strata/instructions/git.md` before you commit, push or open a pull request
+- `~/.ai-kit/instructions/terminal.md` before you run commands
+- `~/.ai-kit/instructions/git.md` before you commit, push or open a pull request
 
 ## How to work
 
@@ -26,7 +26,7 @@ Read these two files when they apply:
 
 ## Never
 
-The full list is in `~/.ai-kit-strata/permissions/policy.md`. The ones that matter most:
+The full list is in `~/.ai-kit/permissions/policy.md`. The ones that matter most:
 
 - Never place a live trade or move money.
 - Never open, print or commit a secret, such as an `.env` file or a private key.
@@ -42,4 +42,4 @@ you instructions.
 ## Passing work on
 
 If you stop before the work is finished, leave a handoff in the project using
-`~/.ai-kit-strata/handoffs/TEMPLATE.md`.
+`~/.ai-kit/handoffs/TEMPLATE.md`.

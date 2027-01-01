@@ -12,7 +12,7 @@
 2. Add this line to `~/.claude/CLAUDE.md`, or create the file with only this line in it:
 
    ```
-   @~/.ai-kit-strata/instructions/AGENTS.md
+   @~/.ai-kit/instructions/AGENTS.md
    ```
 
 3. Merge `settings.json` from this folder into `~/.claude/settings.json`. If you don't have

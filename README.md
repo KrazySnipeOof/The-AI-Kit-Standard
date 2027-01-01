@@ -1,4 +1,4 @@
-# The AI Kit Strata Standard
+# The AI Kit Standard
 
 One place that decides how my AI agents act in the terminal, which skills they
 share, and how they map the apps they work on. Every harness reads from here, so
@@ -7,8 +7,8 @@ a change made once reaches all of them.
 ## Start here
 
 ```bash
-git clone https://github.com/KrazySnipeOof/The-AI-Kit-Strata-Standard.git
-cd The-AI-Kit-Strata-Standard
+git clone https://github.com/KrazySnipeOof/The-AI-Kit-Standard.git
+cd The-AI-Kit-Standard
 ./install.sh
 ```
 
@@ -29,7 +29,7 @@ To see whether a machine is out of date:
 | `instructions/` | How agents act. `AGENTS.md` is the main file |
 | `skills/` | Skills shared by every harness, one folder each |
 | `maps/` | The layer diagram template, and one finished example |
-| `harnesses/` | Setup for Claude Code, Cursor, OpenClaw and Hermes |
+| `harnesses/` | Setup for each agent tool, one folder each |
 | `permissions/` | What agents may do, must ask about and can't do, plus the guard hook |
 | `evals/` | Test prompts that show when a skill edit made things worse |
 | `handoffs/` | The format one agent uses to pass work to another |
@@ -40,7 +40,7 @@ To see whether a machine is out of date:
 ### File directory
 
 ```text
-The-AI-Kit-Strata-Standard/
+The-AI-Kit-Standard/
 ├── README.md         what this repo is
 ├── CHANGELOG.md      changes per version
 ├── install.sh        links it all in place
@@ -85,7 +85,10 @@ The-AI-Kit-Strata-Standard/
 │   ├── claude-code/
 │   ├── cursor/
 │   ├── openclaw/
-│   └── hermes/
+│   ├── hermes/
+│   ├── copilot/
+│   ├── antigravity/
+│   └── deepseek/
 │
 ├── permissions/
 │   ├── policy.md     allow, ask, block
@@ -121,11 +124,15 @@ Some skills expect a setup this repo doesn't include:
 
 ## How strictly each harness is held to the rules
 
-| | Claude Code | Cursor | OpenClaw | Hermes |
-|---|---|---|---|---|
-| Shared instructions | yes | yes | yes | yes |
-| Shared skills | yes | yes | yes | yes |
-| Guard hook | yes | no | no | no |
+| | Shared instructions | Shared skills | Guard hook |
+|---|---|---|---|
+| Claude Code | yes | yes | yes |
+| Cursor | yes | yes | no |
+| OpenClaw | yes | yes | no |
+| Hermes | yes | yes | no |
+| GitHub Copilot | yes | yes | no |
+| Google Antigravity | yes | yes | no |
+| DeepSeek Harness | yes | yes | no |
 
 Each one has a short setup guide in `harnesses/`.
 

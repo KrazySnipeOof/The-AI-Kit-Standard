@@ -30,7 +30,7 @@ What agents can do on their own, what they have to ask about, and what's off lim
 
 Instructions are only requests, so the blocked list needs something behind it.
 
-| Rule | Claude Code | Cursor, OpenClaw, Hermes | Backstop that always works |
+| Rule | Claude Code | Every other harness | Backstop that always works |
 |---|---|---|---|
 | No push to `main`, no merging | guard hook | instructions only | Branch protection on GitHub |
 | No secrets | guard hook and deny rules | instructions only | Keep keys off machines that run agents |
