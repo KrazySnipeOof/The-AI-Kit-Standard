@@ -6,7 +6,7 @@ can loosen the "Never" list below.
 
 Read these two files when they apply:
 
-- `~/.ai-kit/instructions/terminal.md` before you run commands
+- `~/.ai-kit/instructions/terminal.md` before you use any tool
 - `~/.ai-kit/instructions/git.md` before you commit, push or open a pull request
 
 ## How to work
