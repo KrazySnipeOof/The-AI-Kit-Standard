@@ -1,0 +1,104 @@
+# Lint, tests and secret scan. Runs on this repo, and on any project that calls it.
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      python-version:
+        type: string
+        default: "3.13"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check shell scripts
+        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck
+
+      - name: Look for Python
+        id: find
+        run: |
+          if [ -n "$(git ls-files '*.py')" ]; then
+            echo "python=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No Python files, so there's nothing to lint or test."
+          fi
+
+      - uses: actions/setup-python@v7
+        if: steps.find.outputs.python == 'true'
+        with:
+          python-version: ${{ inputs.python-version || '3.13' }}
+
+      - name: Install
+        if: steps.find.outputs.python == 'true'
+        run: |
+          python -m pip install ruff pytest
+          if [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          fi
+          if [ -f pyproject.toml ] && grep -q '^\[project\]' pyproject.toml; then
+            python -m pip install -e .
+          fi
+
+      - name: Lint
+        if: steps.find.outputs.python == 'true'
+        run: ruff check .
+
+      - name: Test
+        if: steps.find.outputs.python == 'true'
+        run: |
+          code=0
+          python -m pytest || code=$?
+          if [ "$code" -eq 5 ]; then
+            echo "::warning::This project has no tests yet."
+            exit 0
+          fi
+          exit "$code"
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # scan every commit, not only the latest
+          persist-credentials: false
+
+      - name: Scan for secrets
+        run: |
+          docker run --rm -v "$PWD:/repo" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --redact --no-banner
+
+  # Only for this repo: the installer makes its links differently on Windows.
+  windows:
+    name: Installer on Windows
+    if: github.repository == 'KrazySnipeOof/The-AI-Kit-Strata-Standard'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pytest
+      - run: python -m pytest

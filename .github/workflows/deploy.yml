@@ -1,0 +1,37 @@
+# Runs a project's deploy.sh after a merge. Projects call it from pipeline.yml.
+#
+# This repo has nothing to deploy, so it never runs here on its own.
+
+name: deploy
+
+on:
+  workflow_call:
+    secrets:
+      DEPLOY_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: deploy-${{ github.repository }}
+      cancel-in-progress: false # never stop a deploy halfway through
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Deploy
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          if [ ! -f deploy.sh ]; then
+            echo "::notice::No deploy.sh in this project, so there's nothing to deploy."
+            exit 0
+          fi
+          bash deploy.sh

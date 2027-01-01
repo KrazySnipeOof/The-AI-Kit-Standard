@@ -1,0 +1,12 @@
+# Changes to these need the owner's review. They decide what agents are allowed
+# to do, or they run on every machine and in every project.
+#
+# This only blocks a merge once branch protection on main requires a review
+# from code owners.
+
+/.github/       @KrazySnipeOof
+/harnesses/     @KrazySnipeOof
+/install.sh     @KrazySnipeOof
+/instructions/  @KrazySnipeOof
+/mcp/           @KrazySnipeOof
+/permissions/   @KrazySnipeOof

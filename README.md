@@ -1,2 +1,74 @@
-# The-AI-Kit-Strata-Standard
-The AI Kit Strata Standard: how AI agents act in the terminal, the skills they share across harnesses, and how they map applications and layers.
+# The AI Kit Strata Standard
+
+One place that decides how my AI agents act in the terminal, which skills they
+share, and how they map the apps they work on. Every harness reads from here, so
+a change made once reaches all of them.
+
+## Start here
+
+```bash
+git clone https://github.com/KrazySnipeOof/The-AI-Kit-Strata-Standard.git
+cd The-AI-Kit-Strata-Standard
+./install.sh
+```
+
+The installer finds the harnesses on your machine and links the shared skills
+into each one. It never edits your own files. If one needs a line added, it prints the
+line for you to paste. On Windows, run it from Git Bash.
+
+To see whether a machine is out of date:
+
+```bash
+./install.sh --check
+```
+
+## What's inside
+
+| Folder | What it holds |
+|---|---|
+| `instructions/` | How agents act. `AGENTS.md` is the main file |
+| `skills/` | Skills shared by every harness, one folder each |
+| `maps/` | The layer diagram template, and one finished example |
+| `harnesses/` | Setup for Claude Code, Cursor, OpenClaw and Hermes |
+| `permissions/` | What agents may do, must ask about and can't do, plus the guard hook |
+| `evals/` | Test prompts that show when a skill edit made things worse |
+| `handoffs/` | The format one agent uses to pass work to another |
+| `mcp/` | The tool servers agents connect to, with no keys in the file |
+| `templates/` | The pipeline file that new projects copy |
+| `.github/` | The shared pipeline, and who has to review what |
+
+The three skill folders are placeholders until each one gets a `SKILL.md`.
+
+## How strictly each harness is held to the rules
+
+| | Claude Code | Cursor | OpenClaw | Hermes |
+|---|---|---|---|---|
+| Shared instructions | yes | yes | yes | yes |
+| Shared skills | yes | yes | yes | yes |
+| Guard hook | yes | no | no | no |
+
+Each one has a short setup guide in `harnesses/`.
+
+## Use the pipeline in another project
+
+Copy `templates/pipeline.yml` to `.github/workflows/pipeline.yml` in that project. It will:
+
+1. Lint, test and scan for secrets on every pull request
+2. Open a pull request when an agent pushes an `agent/` branch
+3. Run that project's `deploy.sh` after a merge, if it has one
+
+Projects pin a version, such as `@v0.1.0`, so a bad change here can't break them all at once.
+
+## One-time GitHub setup
+
+1. **Protect `main`.** Require a pull request, passing checks and a code owner review.
+   `CODEOWNERS` does nothing until this is on.
+2. **Let the pipeline open pull requests.** The two ways to do it are at the top of
+   `.github/workflows/auto-pr.yml`.
+3. **Tag the first version.** Create a release called `v0.1.0`. The pipeline template won't work
+   until that tag exists.
+
+## What doesn't belong here
+
+Project code, research notes, test results, finished handoffs and secrets. If only one agent
+or one project needs something, keep it in that project.

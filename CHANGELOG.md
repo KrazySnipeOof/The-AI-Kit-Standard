@@ -1,0 +1,20 @@
+# Changelog
+
+Projects pin a version of this repo, so every change that could affect them gets
+an entry here and a new Git tag.
+
+- **Major** (1.0.0 to 2.0.0): a project or machine has to change something to keep working.
+- **Minor** (0.1.0 to 0.2.0): something new that breaks nothing.
+- **Patch** (0.1.0 to 0.1.1): a fix.
+
+## 0.1.0 (2026-12-31)
+
+First version.
+
+- Instructions shared by every agent
+- Adapters for Claude Code, Cursor, OpenClaw and Hermes
+- `install.sh`, with `--check` to find missing and stale links
+- Permission policy, and a guard hook for Claude Code
+- Shared pipeline: CI, automatic pull requests and deploys
+- Templates for app maps, handoffs and new project pipelines
+- Placeholder folders for the first three skills

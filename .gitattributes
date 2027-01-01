@@ -1,0 +1,5 @@
+# Windows would otherwise rewrite line endings and break the scripts.
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.conf text eol=lf

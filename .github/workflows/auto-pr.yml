@@ -1,0 +1,75 @@
+# Opens a pull request when an agent pushes a branch that starts with agent/.
+#
+# It never merges anything. To open pull requests it needs one of these:
+#
+#   1. A GitHub App (best). Save its client ID and private key as the secrets
+#      PR_APP_CLIENT_ID and PR_APP_PRIVATE_KEY. CI then starts by itself.
+#   2. The built-in token. Turn on "Allow GitHub Actions to create and approve
+#      pull requests" under Settings, Actions, General. CI then waits for you to
+#      approve it on each pull request.
+
+name: auto-pr
+
+on:
+  push:
+    branches: ["agent/**"]
+  workflow_call:
+    secrets:
+      PR_APP_CLIENT_ID:
+        required: false
+      PR_APP_PRIVATE_KEY:
+        required: false
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open:
+    name: Open pull request
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HAS_APP: ${{ secrets.PR_APP_CLIENT_ID != '' && secrets.PR_APP_PRIVATE_KEY != '' }}
+    steps:
+      - name: Sign in as the GitHub App
+        id: app
+        if: env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.PR_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PR_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
+
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ github.ref_name }}
+          BASE: ${{ github.event.repository.default_branch }}
+          SHA: ${{ github.sha }}
+        run: |
+          ahead=$(gh api "repos/$REPO/compare/$BASE...$SHA" --jq .ahead_by)
+          if [ "$ahead" -eq 0 ]; then
+            echo "::notice::$BRANCH has nothing that $BASE doesn't already have."
+            exit 0
+          fi
+
+          open=$(gh api --method GET "repos/$REPO/pulls" \
+            -f state=open -f head="$OWNER:$BRANCH" -f base="$BASE" --jq length)
+          if [ "$open" -gt 0 ]; then
+            echo "::notice::$BRANCH already has an open pull request."
+            exit 0
+          fi
+
+          title=$(gh api "repos/$REPO/commits/$SHA" \
+            --jq '.commit.message | split("\n")[0]')
+          body="Opened automatically from \`$BRANCH\`. Review it before you merge."
+          if ! gh api "repos/$REPO/pulls" -f title="$title" -f head="$BRANCH" \
+            -f base="$BASE" -f body="$body" --jq .html_url; then
+            echo "::error::Couldn't open the pull request. See the setup notes at the top of auto-pr.yml."
+            exit 1
+          fi

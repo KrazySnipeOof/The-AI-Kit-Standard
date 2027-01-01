@@ -1,0 +1,39 @@
+# Copy this to .github/workflows/pipeline.yml in a new project.
+#
+# It calls the shared workflows in The AI Kit Strata Standard, so a fix there
+# reaches this project when you change the version below.
+
+name: pipeline
+
+on:
+  pull_request:
+  push:
+    branches: [main, "agent/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  # Lint, tests and secret scan, on every pull request and on main.
+  ci:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    uses: KrazySnipeOof/The-AI-Kit-Strata-Standard/.github/workflows/ci.yml@v0.1.0
+
+  # Opens a pull request when an agent pushes a branch.
+  auto-pr:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/agent/')
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: KrazySnipeOof/The-AI-Kit-Strata-Standard/.github/workflows/auto-pr.yml@v0.1.0
+    secrets:
+      PR_APP_CLIENT_ID: ${{ secrets.PR_APP_CLIENT_ID }}
+      PR_APP_PRIVATE_KEY: ${{ secrets.PR_APP_PRIVATE_KEY }}
+
+  # Runs deploy.sh after a merge, once CI has passed on main.
+  deploy:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: KrazySnipeOof/The-AI-Kit-Strata-Standard/.github/workflows/deploy.yml@v0.1.0
+    secrets:
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
