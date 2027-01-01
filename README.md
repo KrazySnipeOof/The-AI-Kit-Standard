@@ -37,6 +37,60 @@ To see whether a machine is out of date:
 | `templates/` | The pipeline file that new projects copy |
 | `.github/` | The shared pipeline, and who has to review what |
 
+### File directory
+
+```text
+The-AI-Kit-Strata-Standard/
+├── README.md         what this repo is
+├── CHANGELOG.md      changes per version
+├── install.sh        links it all in place
+│                     --check: finds stale links
+├── .gitignore        blocks .env and keys
+│
+├── instructions/
+│   ├── AGENTS.md     main file, all agents
+│   ├── terminal.md   commands and output
+│   └── git.md        branches, commits, PRs
+│
+├── skills/
+│   ├── prompt-optimizer/
+│   ├── handoff/
+│   ├── understand/
+│   └── ...           the rest
+│
+├── maps/
+│   ├── layers.md     layer diagram template
+│   └── example.md    one finished app map
+│
+├── harnesses/
+│   ├── claude-code/
+│   ├── cursor/
+│   ├── openclaw/
+│   └── hermes/
+│
+├── permissions/
+│   ├── policy.md     allow, ask, block
+│   └── hooks/        scripts that enforce it
+│
+├── evals/            one folder per skill
+│
+├── handoffs/
+│   └── TEMPLATE.md   the standard format
+│
+├── mcp/
+│   └── servers.json  tool list, no keys
+│
+├── templates/
+│   └── pipeline.yml  copied to new repos
+│
+└── .github/
+    ├── CODEOWNERS    your review required
+    └── workflows/
+        ├── auto-pr.yml   opens the PR
+        ├── ci.yml        lint, test, secrets
+        └── deploy.yml    runs after merge
+```
+
 The three skill folders are placeholders until each one gets a `SKILL.md`.
 
 ## How strictly each harness is held to the rules
