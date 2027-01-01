@@ -24,6 +24,7 @@ What agents can do on their own, what they have to ask about, and what's off lim
 - Open, print, change or commit a secret
 - Push to `main` or `master`
 - Merge a pull request
+- Credit an AI harness as a contributor in a commit, pull request or merge
 - Change this policy, the hooks or the harness settings without a person's review
 
 ## What enforces it
@@ -35,6 +36,7 @@ Instructions are only requests, so the blocked list needs something behind it.
 | No push to `main`, no merging | guard hook | instructions only | Branch protection on GitHub |
 | No secrets | guard hook and deny rules | instructions only | Keep keys off machines that run agents |
 | No live trades | guard hook | instructions only | API keys without trade or withdrawal permission |
+| No crediting itself as a contributor | instructions only | instructions only | The `credit` check, once branch protection requires it |
 | No changing its own rules without review | guard hook asks you first | instructions only | `CODEOWNERS` with branch protection |
 
 The guard catches the obvious cases. It reads the command, not what a script does once it's

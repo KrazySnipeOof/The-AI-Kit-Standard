@@ -27,7 +27,7 @@ Last checked against version: 0.1.0
 | Layer | What's here | Files | How it breaks | How to check it |
 |---|---|---|---|---|
 | 7 Interface | Install report and automatic pull requests `[fact]` | `install.sh`, `auto-pr.yml` | A "todo" line gets ignored, so the instructions never load | Read the last line of `./install.sh --check` |
-| 6 Entry points | One script, three workflows `[fact]` | `install.sh`, `.github/workflows/` | A workflow is renamed and every project that calls it fails | The Actions tab of a project that uses it |
+| 6 Entry points | One script, four workflows `[fact]` | `install.sh`, `.github/workflows/` | A workflow is renamed and every project that calls it fails | The Actions tab of a project that uses it |
 | 5 Core logic | What agents should do, and what gets blocked `[fact]` | `instructions/`, `skills/`, `permissions/` | A rule is written down but nothing enforces it | `pytest permissions/hooks` |
 | 4 Integrations | One adapter per harness `[fact]` | `harnesses/*/adapter.conf`, `mcp/servers.json` | A harness update changes where it looks for skills | `./install.sh --check`, then ask the agent to list its skills |
 | 3 Data | Plain text files, no database `[fact]` | everything | A bad edit to a JSON file | `pytest harnesses` |

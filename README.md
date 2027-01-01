@@ -110,6 +110,7 @@ The-AI-Kit-Standard/
     └── workflows/
         ├── auto-pr.yml   opens the PR
         ├── ci.yml        lint, test, secrets
+        ├── credit.yml    no AI contributors
         └── deploy.yml    runs after merge
 ```
 
@@ -141,8 +142,9 @@ Each one has a short setup guide in `harnesses/`.
 Copy `templates/pipeline.yml` to `.github/workflows/pipeline.yml` in that project. It will:
 
 1. Lint, test and scan for secrets on every pull request
-2. Open a pull request when an agent pushes an `agent/` branch
-3. Run that project's `deploy.sh` after a merge, if it has one
+2. Fail any pull request that credits an AI harness as a contributor
+3. Open a pull request when an agent pushes an `agent/` branch
+4. Run that project's `deploy.sh` after a merge, if it has one
 
 Projects pin a version, such as `@v0.1.0`, so a bad change here can't break them all at once.
 

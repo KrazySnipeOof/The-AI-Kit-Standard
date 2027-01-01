@@ -9,7 +9,8 @@ an entry here and a new Git tag.
 
 ## Unreleased
 
-- New rule: no harness marks itself as a contributor in a commit, pull request or merge
+- New rule: no harness marks itself as a contributor in a commit, pull request or merge. The
+  new `credit` workflow checks it
 - Renamed to The AI Kit Standard. The shared folder link is now `~/.ai-kit`. If you installed
   an earlier copy, run `./install.sh` again and update the lines you added by hand.
 - Adapters for GitHub Copilot, Google Antigravity and DeepSeek Harness

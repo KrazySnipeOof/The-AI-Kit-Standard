@@ -7,6 +7,7 @@ name: pipeline
 
 on:
   pull_request:
+    types: [opened, reopened, synchronize, edited]
   push:
     branches: [main, "agent/**"]
 
@@ -18,6 +19,11 @@ jobs:
   ci:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     uses: KrazySnipeOof/The-AI-Kit-Standard/.github/workflows/ci.yml@v0.1.0
+
+  # Fails if a commit or the pull request credits an AI harness as a contributor.
+  credit:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    uses: KrazySnipeOof/The-AI-Kit-Standard/.github/workflows/credit.yml@v0.1.0
 
   # Opens a pull request when an agent pushes a branch.
   auto-pr:

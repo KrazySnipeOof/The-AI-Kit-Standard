@@ -1,0 +1,68 @@
+# Fails when a commit or pull request credits an AI harness as a contributor.
+# The rule is in instructions/git.md. Runs here, and on any project that calls it.
+#
+# It only stops a merge once branch protection on main requires this check.
+
+name: credit
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited] # edited: the text can change too
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  credit:
+    name: No AI contributors
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # every commit in the range, not only the latest
+          persist-credentials: false
+
+      - name: Look for AI credit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_TEXT: ${{ github.event.pull_request.body }}
+        run: |
+          # Claude, Hermes and Devin are also people's names, so those need more than the name.
+          ai='anthropic|claude[ -]?(code|opus|sonnet|haiku|fable|[0-9])|claude *(<|\[|$)'
+          ai="$ai|copilot|openai|chatgpt|codex|gpt-?[0-9]|cursor ?agent|cursor *(<|\[|$)|@cursor\."
+          ai="$ai|gemini|antigravity|deepseek|openclaw|hermes[ -]agent|nousresearch|devin[ -]ai|devin\.ai"
+          credit="^[[:space:]>*_-]*(co-?authored|signed-off|assisted|generated)-by:.*($ai)"
+          made="(generated|created|made|written|built) (with|by|using) [^[:alnum:]]*($ai)"
+
+          # On a new branch or after a force push there's no earlier commit, so check them all.
+          range="$HEAD"
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then range="$BASE..$HEAD"; fi
+          commits=$(git rev-list "$range")
+
+          bad=0
+          look() { # look WHERE PATTERN, with the text on stdin
+            local hits
+            if hits=$(tr -d '\r' | grep -iE -- "$2"); then
+              echo "$1:"
+              while IFS= read -r line; do echo "  > $line"; done <<<"$hits"
+              bad=1
+            fi
+          }
+          for sha in $commits; do
+            short=$(git rev-parse --short "$sha")
+            look "Commit $short, message" "$credit|$made" < <(git log -1 --format=%B "$sha")
+            look "Commit $short, author or committer" "$ai" \
+              < <(git log -1 --format='%an <%ae>%n%cn <%ce>' "$sha")
+          done
+          look "Pull request description" "$credit|$made" <<<"$PR_TEXT"
+
+          if [ "$bad" -ne 0 ]; then
+            echo "::error::An AI harness is credited as a contributor. Remove the lines listed above. See instructions/git.md in The AI Kit Standard."
+            exit 1
+          fi
+          echo "No AI credit found."

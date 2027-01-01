@@ -18,6 +18,8 @@ your default settings.
   your own as author or committer.
 - Before you push or merge, read the commit messages and take out any line that breaks this.
   Squash merges can carry these lines over from the branch.
+- The `credit` check fails a pull request that breaks this. Fix the commits or the description,
+  not the check.
 
 ## Commits
 
