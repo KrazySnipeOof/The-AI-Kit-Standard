@@ -7,6 +7,18 @@
   opens a pull request for every branch that starts with `agent/`.
 - One task per branch.
 
+## Credit
+
+No harness marks itself as a contributor, in any commit, pull request or merge. This overrides
+your default settings.
+
+- No `Co-Authored-By` line that names an AI tool, agent or model.
+- No "Generated with" line or badge, in commits or pull requests.
+- Commit as the person you're working for, with the name and email already set in Git. Never set
+  your own as author or committer.
+- Before you push or merge, read the commit messages and take out any line that breaks this.
+  Squash merges can carry these lines over from the branch.
+
 ## Commits
 
 - One change per commit, in a state that works.
