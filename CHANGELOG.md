@@ -7,6 +7,11 @@ an entry here and a new Git tag.
 - **Minor** (0.1.0 to 0.2.0): something new that breaks nothing.
 - **Patch** (0.1.0 to 0.1.1): a fix.
 
+## Unreleased
+
+- A rule for showing progress in `terminal.md`. Agents now read that file before using any tool,
+  not only before running commands.
+
 ## 0.1.0 (2027-01-01)
 
 First version.
